@@ -1,0 +1,84 @@
+### Cordova vs PhoneGap vs PhoneGap Build
+
+This project will use [PhoneGap Build](https://build.phonegap.com) so it will use [PhoneGap](https://phonegap.com) and [Cordova](https://cordova.apache.org/).
+
+
+Cordova is the basement framework used to build _hybrid apps_, an HTML/CSS/JS app wrapped into a native WebView with access to some features from the native SDK. Cordova brings the config format, a plugin system, tools to build apps into the target platforms.
+
+PhoneGap itself is nothing but a superset of Cordova, it offers more tools on top of Cordova :
+ - the command line tool [phonegap](https://www.npmjs.com/package/phonegap) which is a superset of the [Cordova CLI](https://www.npmjs.com/package/cordova). All tools the Cordova CLI provides (`build`, `run`, `create`) are also available from the `phonegap` command.
+ - an application to deploy development apps on devices [PhoneGap Mobile App](http://docs.phonegap.com/getting-started/2-install-mobile-app/)
+ - a desktop app management software : [PhoneGap Desktop App](https://phonegap.com/products/#desktop-app-section).
+ - an online service to build apps on the Cloud [PhoneGap Build](https://build.phonegap.com/)
+
+#### In practice
+
+The previous paragraph describes how the relationship between the tools should be. In reality, there are incompatibilities. There's even incompatibilities between the different ways to build or publish within PhoneGap.
+
+#### The build problem
+
+Cordova and PhoneGap themselves rely on native SDKs to build the apps. It means if you want to build an app for Android, you need to have installed the Android SDKs and tools (`adb`, `aapt`, `gradle`, etc.) on the local machine. It's fine with Android since Java is cross platform.
+But when it comes to build for iOS, you need to build from an OSX machine, that have xCode installed and the target SDK. The OSX and xCode versions, should be compatible with your target iOS SDK.
+And it's the same for Windows, you need Windows and Visual Sutdio installed with the target SDK, in the compatible version you want to deploy to.
+
+So instead of maintaining a network of build machines, we will rely on [Phone Gap Build](https://build.phonegap.com), on online service that builds the apps. It will build the apps targeting the platform and SDK versions as defined in the `config.xml` manifest of the app.
+
+Phone Gap build, simplifies also the application structure, since it requires only the metadata and the app source code.
+
+### Project structure
+
+The project layout is fixed and can't be changed, it rely on the Cordova and PhoneGap build conventions.
+
+ - `config.xml` : it's the manifest file for the app.
+ - `src/` : the app specific source code, where you edit your files
+ - `src/js` : the app javascript source code
+ - `src/js/test` : the javascript unit tests
+ - `src/js/app/app.js` : the main controller
+ - `src/js/app/config.js` : the application configuration
+ - `src/js/app/core` : the application core components
+ - `src/js/app/component` : the application graphical components
+ - `src/js/app/controller` : the applications controllers
+ - `src/js/app/service` :  the applications services
+ - `src/scss` : the app sass source code
+ - `src/taodist` : the symlink to a running TAO instance (not setup by default).
+ - `www/` : it contains the source code of the app.
+ - `www/index.html` : the app entry point.
+ - `www/dist/` : the compiled app source code
+ - `www/res/` : the app resources (app icons, app splash screens, etc.)
+ - `merges` : an optional folder that can contain resources per platform that will override the resource for the target platform (`merges/android/css/index.css` will replace `www/css/index.css` on Android only)
+
+
+You can add a `.pgbomit` file in all folders you want the build to ignore.
+
+#### Entry points
+
+The app entry point is the file `www/index.html`
+
+This file bootstraps the phonegap/cordova framework.
+It is recommended to don't navigate to other files, even internally, each entry point create a new Cordova process.
+
+### App targets and support
+
+In a first time we can focus on the following support table. Supporting previous versions for each platform may require additional work on the TAO source code.
+
+
+| Platform      | OS/SDK Version| Mobile Market Share<sup>(1)</sup>| Comment  |
+|---------------|:-------------:|:--------------------:|----------|
+| Android       | >=5.1 (API 21) | 64,08%              |  Starting from [Lollipop](https://developer.android.com/about/versions/android-5.0.html) Android WebView are Chrome based. All previous versions use an old WebKit implementation.  |
+| iOS      | >=10      | 26.04% | The minimum requirement for TAO is iOS 9/Safari 9, with some possible limitations, but with a low market share we can start concentrate on 10+  |
+| Windows  | ?       |  ? | We can generate `aapx` files, the windows universal app format, I need to investigate what it means exactly |
+
+_(1)_: From https://www.netmarketshare.com
+
+### Application data storage
+
+ - Runtime. The runtime assets are part of the published app.
+ - Downloaded assets. The test assembly is downloaded (through the sync) into the application private file system. It's a private space dedicated to the application only, so nor the user nor other application can access it.
+ - Dynamic data. Dynamic data are stored in IndexedDB (or WebSQL as a fallback).
+
+The data IS NOT ENCRYPTED, not yet. So the test content, user data and results are stored unencrypted. User's password aren't stored in clear but as a salted digest.
+
+The following diagram shows the structure of the IndexedDB database (there are temporary tables used by the test runner too) 
+
+
+
