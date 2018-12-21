@@ -81,3 +81,9 @@ The data IS NOT ENCRYPTED, not yet. So the test content, user data and results a
 The following diagram shows the structure of the IndexedDB database (there are temporary tables used by the test runner too) 
 
 ![app store diagram]( https://github.com/oat-sa/tao-mobile-app/blob/master/resources/app-store.png)
+
+### Knows issues and limitations
+
+ - PCI have not been implemented
+ - Math rendering through MathJax is not supported due to the size of the library (150MB) and the Phonegape build limitation to 50MB
+ - File Upload interaction is not supported
