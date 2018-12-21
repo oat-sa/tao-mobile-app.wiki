@@ -65,3 +65,18 @@ See http://docs.phonegap.com/phonegap-build/tools/debugging/
  - For Android use remote debugging from the Chrome Dev Tools
  - For iOS use remote debugging from Safari
 
+### FAQ
+
+> There are errors in the console about `socket.io`, is it expected ?
+
+Expected, no but this has no impact on the development, the package `connect-phonegap` injects `socket.io` and expect it to be exported globally, but wbecause we setup an `AMD` loader, this make `socket.io` loaded in an anonymous `define`. You can either ignore it or fix the dependency locally if it annoys you, waiting for a propert fix.
+See https://github.com/phonegap/phonegap-cli/issues/596
+
+> A popup says `[ERROR] Error initializing Cordova: Missing Command Error`
+
+Also very weird, but if you close the DevTools and restart the server the error will disappear.
+See https://github.com/phonegap/phonegap-cli/issues/770
+
+> Running the development server with a self signed certificate
+
+For now we need to manually set `secure : false` in the proxy options of `node_modules/connect-phonegap/lib/middleware/proxy.js` when using the dev server (`npm run dev`). For a bundled app, the build should be configured with the development flag.
